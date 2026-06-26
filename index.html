@@ -1,0 +1,344 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="UHV Flow — A beautifully calm task organiser designed for neurodivergent minds. Focus mode, brain dump, energy-based tasks, and Pomodoro timer.">
+  <meta name="keywords" content="task organiser, ADHD, neurodivergent, focus mode, brain dump, pomodoro, productivity">
+  <title>UHV Flow — Task Organiser for Neurodivergent Minds</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,300;0,400;0,500;0,600;0,700;0,800;1,400&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div id="app">
+
+    <!-- Ambient Background Orbs -->
+    <div class="ambient-bg" aria-hidden="true">
+      <div class="orb orb-1"></div>
+      <div class="orb orb-2"></div>
+      <div class="orb orb-3"></div>
+    </div>
+
+    <!-- ===== HEADER ===== -->
+    <header class="app-header">
+      <div class="header-left">
+        <div class="logo">
+          <span class="logo-icon">✦</span>
+          <span class="logo-text">UHV <span class="logo-accent">Flow</span></span>
+        </div>
+        <div class="greeting" id="greeting" aria-live="polite"></div>
+      </div>
+      <div class="header-right">
+        <button class="btn-icon" id="btn-brain-dump" title="Brain Dump — clear your mind" aria-label="Open Brain Dump">
+          <span class="btn-icon-emoji">🧠</span>
+          <span class="btn-icon-label">Brain Dump</span>
+        </button>
+        <button class="btn-icon" id="btn-pomodoro" title="Pomodoro Timer" aria-label="Open Pomodoro Timer">
+          <span class="btn-icon-emoji">🍅</span>
+          <span class="btn-icon-label">Timer</span>
+        </button>
+        <button class="btn-icon" id="btn-focus" title="Focus Mode — one task at a time" aria-label="Toggle Focus Mode" aria-pressed="false">
+          <span class="btn-icon-emoji">🎯</span>
+          <span class="btn-icon-label">Focus</span>
+        </button>
+        <div class="settings-menu">
+          <button class="btn-icon" id="btn-settings" aria-label="Settings" aria-expanded="false" aria-haspopup="true">
+            <span class="btn-icon-emoji">⚙️</span>
+            <span class="btn-icon-label">Settings</span>
+          </button>
+          <div class="settings-dropdown" id="settings-dropdown" role="menu">
+            <div class="settings-item" role="menuitem">
+              <label for="toggle-theme">Dark Mode</label>
+              <div class="toggle-switch">
+                <input type="checkbox" id="toggle-theme" checked aria-label="Toggle dark mode">
+                <span class="toggle-slider"></span>
+              </div>
+            </div>
+            <div class="settings-item" role="menuitem">
+              <label for="toggle-simplified">Simplified View</label>
+              <div class="toggle-switch">
+                <input type="checkbox" id="toggle-simplified" aria-label="Toggle simplified view">
+                <span class="toggle-slider"></span>
+              </div>
+            </div>
+            <div class="settings-item" role="menuitem">
+              <label for="toggle-motion">Reduce Motion</label>
+              <div class="toggle-switch">
+                <input type="checkbox" id="toggle-motion" aria-label="Toggle reduced motion">
+                <span class="toggle-slider"></span>
+              </div>
+            </div>
+            <div class="settings-divider"></div>
+            <button class="settings-clear-btn" id="btn-clear-all" role="menuitem">🗑️ Clear All Tasks</button>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- ===== MAIN LAYOUT ===== -->
+    <div class="app-layout">
+
+      <!-- Sidebar -->
+      <aside class="sidebar" aria-label="Task navigation">
+
+        <!-- Filter Nav -->
+        <nav class="filter-nav" aria-label="Task filters">
+          <button class="filter-btn active" data-filter="all" aria-pressed="true" id="filter-all">
+            <span class="filter-icon">📋</span>
+            <span class="filter-label">All Tasks</span>
+            <span class="filter-count" id="count-all">0</span>
+          </button>
+          <button class="filter-btn" data-filter="today" aria-pressed="false" id="filter-today">
+            <span class="filter-icon">📅</span>
+            <span class="filter-label">Today / Due</span>
+            <span class="filter-count" id="count-today">0</span>
+          </button>
+          <button class="filter-btn" data-filter="quick" aria-pressed="false" id="filter-quick">
+            <span class="filter-icon">⚡</span>
+            <span class="filter-label">Quick Wins</span>
+            <span class="filter-count" id="count-quick">0</span>
+          </button>
+          <button class="filter-btn" data-filter="brain" aria-pressed="false" id="filter-brain">
+            <span class="filter-icon">🧠</span>
+            <span class="filter-label">Brain Heavy</span>
+            <span class="filter-count" id="count-brain">0</span>
+          </button>
+          <button class="filter-btn" data-filter="completed" aria-pressed="false" id="filter-completed">
+            <span class="filter-icon">✅</span>
+            <span class="filter-label">Completed</span>
+            <span class="filter-count" id="count-completed">0</span>
+          </button>
+        </nav>
+
+        <!-- Sort -->
+        <div class="sort-section">
+          <label class="sort-label" for="sort-select">Sort by</label>
+          <select class="sort-select" id="sort-select" aria-label="Sort tasks by">
+            <option value="created">Date Added</option>
+            <option value="priority">Priority</option>
+            <option value="energy">Energy Level</option>
+            <option value="due">Due Date</option>
+          </select>
+        </div>
+
+        <!-- Progress Stats -->
+        <div class="stats-card" aria-label="Today's progress">
+          <div class="stats-title">Today's Progress</div>
+          <div class="progress-ring-wrap" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="progress-ring-wrap">
+            <svg class="progress-ring" viewBox="0 0 80 80" aria-hidden="true">
+              <circle class="progress-ring-bg" cx="40" cy="40" r="34"/>
+              <circle class="progress-ring-fill" id="progress-ring-fill" cx="40" cy="40" r="34"/>
+            </svg>
+            <div class="progress-text" id="progress-text">0%</div>
+          </div>
+          <div class="stats-detail">
+            <span id="stats-done">0</span> done · <span id="stats-left">0</span> left
+          </div>
+        </div>
+
+        <!-- Affirmation -->
+        <div class="affirmation-card" aria-live="polite" aria-label="Daily affirmation">
+          <div class="affirmation-label">💜 Reminder</div>
+          <p class="affirmation-text" id="affirmation-text"></p>
+        </div>
+
+      </aside>
+
+      <!-- Main Content -->
+      <main class="main-content" id="main-content">
+
+        <!-- Add Task Card -->
+        <div class="add-task-card" id="add-task-card">
+          <div class="add-task-header">
+            <h1 class="section-title">My Tasks</h1>
+          </div>
+          <form class="add-task-form" id="add-task-form" aria-label="Add a new task" novalidate>
+            <div class="add-task-row">
+              <button type="button" class="emoji-picker-btn" id="emoji-picker-btn" aria-label="Pick an emoji for your task" aria-haspopup="listbox">😊</button>
+              <input
+                type="text"
+                class="task-input"
+                id="task-input"
+                placeholder="What do you need to do?"
+                aria-label="Task title"
+                autocomplete="off"
+                maxlength="300"
+              >
+              <button type="submit" class="btn-add" id="btn-add-task" aria-label="Add task">
+                <span>Add</span>
+              </button>
+            </div>
+            <div class="add-task-meta" id="add-task-meta">
+              <div class="meta-group">
+                <span class="meta-label" id="priority-label">Priority</span>
+                <div class="pill-group" role="radiogroup" aria-labelledby="priority-label">
+                  <button type="button" class="pill-btn active" data-priority="low" aria-pressed="true">Low</button>
+                  <button type="button" class="pill-btn" data-priority="medium" aria-pressed="false">Medium</button>
+                  <button type="button" class="pill-btn" data-priority="high" aria-pressed="false">High</button>
+                  <button type="button" class="pill-btn pill-urgent" data-priority="urgent" aria-pressed="false">🚨 Urgent</button>
+                </div>
+              </div>
+              <div class="meta-group">
+                <span class="meta-label" id="energy-label">Energy Needed</span>
+                <div class="pill-group" role="radiogroup" aria-labelledby="energy-label">
+                  <button type="button" class="pill-btn energy-btn active" data-energy="light" aria-pressed="true">🚶 Light</button>
+                  <button type="button" class="pill-btn energy-btn" data-energy="quick" aria-pressed="false">⚡ Quick Win</button>
+                  <button type="button" class="pill-btn energy-btn" data-energy="brain" aria-pressed="false">🧠 Brain Heavy</button>
+                </div>
+              </div>
+              <div class="meta-group meta-group-date">
+                <label class="meta-label" for="due-date-input">Due Date <span class="optional">(optional)</span></label>
+                <input type="date" class="date-input" id="due-date-input" aria-label="Due date">
+              </div>
+            </div>
+          </form>
+        </div>
+
+        <!-- Task List -->
+        <div class="task-list-wrap">
+          <div class="task-list" id="task-list" role="list" aria-label="Your tasks" aria-live="polite">
+            <!-- Rendered by JS -->
+          </div>
+          <div class="empty-state" id="empty-state" aria-hidden="true">
+            <div class="empty-icon">🌱</div>
+            <div class="empty-title">Nothing here yet</div>
+            <div class="empty-sub">Add your first task above, or use 🧠 Brain Dump to capture everything on your mind at once!</div>
+          </div>
+        </div>
+
+      </main>
+    </div>
+
+    <!-- ===== BRAIN DUMP MODAL ===== -->
+    <div class="modal-overlay" id="brain-dump-overlay" role="dialog" aria-modal="true" aria-labelledby="brain-dump-title">
+      <div class="modal brain-dump-modal">
+        <div class="modal-header">
+          <div>
+            <h2 id="brain-dump-title">🧠 Brain Dump</h2>
+            <p class="modal-subtitle">Just write everything that's in your head — don't organise, don't filter. Each line becomes a task.</p>
+          </div>
+          <button class="modal-close" id="brain-dump-close" aria-label="Close Brain Dump">✕</button>
+        </div>
+        <div class="modal-body">
+          <textarea
+            class="brain-dump-textarea"
+            id="brain-dump-textarea"
+            placeholder="Type anything here — just let it all out.&#10;&#10;Call the dentist&#10;Finish the report&#10;Buy dog food&#10;Text Sarah back&#10;Figure out the thing with the thing..."
+            aria-label="Brain dump — write all your thoughts"
+            spellcheck="true"
+          ></textarea>
+          <div class="brain-dump-hint">💡 Each non-empty line will become a separate task</div>
+        </div>
+        <div class="modal-footer">
+          <button class="btn-secondary" id="brain-dump-clear" aria-label="Clear brain dump text">Clear</button>
+          <button class="btn-primary" id="brain-dump-convert" aria-label="Convert lines to tasks">✨ Convert to Tasks</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== POMODORO TIMER MODAL ===== -->
+    <div class="modal-overlay" id="pomodoro-overlay" role="dialog" aria-modal="true" aria-labelledby="pomodoro-title">
+      <div class="modal pomodoro-modal">
+        <div class="modal-header">
+          <div>
+            <h2 id="pomodoro-title">🍅 Pomodoro Timer</h2>
+            <p class="modal-subtitle">Work in focused sprints. Take breaks without guilt — they're part of the process.</p>
+          </div>
+          <button class="modal-close" id="pomodoro-close" aria-label="Close Pomodoro Timer">✕</button>
+        </div>
+        <div class="modal-body">
+          <div class="pomo-mode-tabs" role="tablist" aria-label="Timer mode">
+            <button class="pomo-tab active" data-mode="work" id="pomo-tab-work" role="tab" aria-selected="true">Focus</button>
+            <button class="pomo-tab" data-mode="short-break" id="pomo-tab-short" role="tab" aria-selected="false">Short Break</button>
+            <button class="pomo-tab" data-mode="long-break" id="pomo-tab-long" role="tab" aria-selected="false">Long Break</button>
+          </div>
+
+          <div class="pomodoro-ring-wrap" role="timer" aria-label="Pomodoro timer">
+            <svg class="pomodoro-ring" viewBox="0 0 200 200" aria-hidden="true">
+              <circle class="pomo-ring-bg" cx="100" cy="100" r="85"/>
+              <circle class="pomo-ring-fill" id="pomo-ring-fill" cx="100" cy="100" r="85"/>
+            </svg>
+            <div class="pomodoro-time-display">
+              <span id="pomo-time" aria-live="off">25:00</span>
+              <span class="pomo-mode-label" id="pomo-mode-label">Focus Time</span>
+            </div>
+          </div>
+
+          <div class="pomo-session-row">
+            <div class="pomo-session-dots" id="pomo-session-dots" aria-label="Session progress">
+              <span class="pomo-dot active"></span>
+              <span class="pomo-dot"></span>
+              <span class="pomo-dot"></span>
+              <span class="pomo-dot"></span>
+            </div>
+            <span class="pomo-session-text">Session <span id="pomo-session">1</span> of 4</span>
+          </div>
+
+          <div class="pomodoro-controls">
+            <button class="pomo-btn" id="pomo-reset" aria-label="Reset timer">↺</button>
+            <button class="pomo-btn pomo-btn-main" id="pomo-start" aria-label="Start timer">▶ Start</button>
+            <button class="pomo-btn" id="pomo-skip" aria-label="Skip to next phase">⏭</button>
+          </div>
+
+          <div class="pomodoro-settings" aria-label="Timer duration settings">
+            <div class="pomo-setting">
+              <label for="pomo-work-duration">Focus (min)</label>
+              <input type="number" id="pomo-work-duration" value="25" min="1" max="90" class="pomo-input" aria-label="Focus duration in minutes">
+            </div>
+            <div class="pomo-setting">
+              <label for="pomo-short-break">Short Break</label>
+              <input type="number" id="pomo-short-break" value="5" min="1" max="30" class="pomo-input" aria-label="Short break duration in minutes">
+            </div>
+            <div class="pomo-setting">
+              <label for="pomo-long-break">Long Break</label>
+              <input type="number" id="pomo-long-break" value="15" min="1" max="60" class="pomo-input" aria-label="Long break duration in minutes">
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== FOCUS MODE OVERLAY ===== -->
+    <div class="focus-overlay" id="focus-overlay" role="dialog" aria-modal="true" aria-label="Focus Mode">
+      <div class="focus-header">
+        <div class="focus-badge">🎯 Focus Mode</div>
+        <button class="focus-exit-btn" id="focus-exit" aria-label="Exit Focus Mode">✕ Exit</button>
+      </div>
+      <div class="focus-content">
+        <div class="focus-task-card" id="focus-task-card" aria-live="polite">
+          <!-- Rendered by JS -->
+        </div>
+        <div class="focus-nav" aria-label="Navigate between tasks">
+          <button class="focus-nav-btn" id="focus-prev" aria-label="Previous task">← Prev</button>
+          <span class="focus-task-count" id="focus-task-count" aria-live="polite">1 of 1</span>
+          <button class="focus-nav-btn" id="focus-next" aria-label="Next task">Next →</button>
+        </div>
+        <p class="focus-hint">Use ← → arrow keys to navigate · Esc to exit</p>
+      </div>
+    </div>
+
+    <!-- ===== EMOJI PICKER ===== -->
+    <div class="emoji-picker-popup" id="emoji-picker-popup" role="listbox" aria-label="Emoji picker" aria-hidden="true">
+      <!-- Rendered by JS -->
+    </div>
+
+    <!-- ===== CELEBRATION OVERLAY ===== -->
+    <div class="celebration-overlay" id="celebration-overlay" aria-hidden="true" aria-live="assertive">
+      <canvas id="confetti-canvas" aria-hidden="true"></canvas>
+      <div class="celebration-message" id="celebration-message">
+        <div class="celebration-emoji" id="celebration-emoji">🎉</div>
+        <div class="celebration-title" id="celebration-title">Task complete!</div>
+        <div class="celebration-sub" id="celebration-sub">Amazing work!</div>
+      </div>
+    </div>
+
+    <!-- ===== TOAST CONTAINER ===== -->
+    <div class="toast-container" id="toast-container" aria-live="polite" aria-atomic="true"></div>
+
+  </div><!-- #app -->
+
+  <script src="app.js"></script>
+</body>
+</html>
